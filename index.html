@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FuelGauge — BMI &amp; Diet Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF6EE;
+    --green:#2D4F3C;
+    --green-soft:#E4EEE6;
+    --coral:#E8623D;
+    --yellow:#F2C14E;
+    --ink:#232323;
+    --line:#D8D0C0;
+    --white:#FFFFFF;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+  }
+  h1,h2,h3{
+    font-family:'Fraunces', serif;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'Space Mono', monospace;}
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:var(--cream);
+    border-bottom:2px solid var(--ink);
+  }
+  .nav-wrap{
+    max-width:1080px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 24px;
+  }
+  .logo{
+    display:flex; align-items:center; gap:10px;
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.3rem;
+  }
+  .logo-mark{
+    width:34px; height:34px; border-radius:50%;
+    background:var(--coral);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--white); font-family:'Space Mono', monospace; font-weight:700; font-size:0.9rem;
+  }
+  nav{display:flex; gap:6px;}
+  nav button{
+    font-family:'Space Mono', monospace;
+    font-size:0.78rem;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    background:none;
+    border:none;
+    padding:10px 14px;
+    cursor:pointer;
+    color:var(--ink);
+    border-bottom:2px solid transparent;
+    transition:all .15s ease;
+  }
+  nav button:hover{color:var(--coral);}
+  nav button.active{
+    border-bottom:2px solid var(--coral);
+    color:var(--coral);
+  }
+
+  main{max-width:1080px; margin:0 auto; padding:40px 24px 100px;}
+  section{display:none; animation:fadeIn .35s ease;}
+  section.active{display:block;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);}}
+
+  .eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--coral);
+    margin-bottom:8px;
+  }
+  .page-title{font-size:2.4rem; font-weight:600; margin-bottom:6px;}
+  .page-sub{color:#5a5a5a; max-width:540px; margin-bottom:34px;}
+
+  /* ---------- CALCULATOR ---------- */
+  .calc-grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    gap:28px;
+  }
+  @media(max-width:760px){ .calc-grid{grid-template-columns:1fr;} }
+
+  .card{
+    background:var(--white);
+    border:1.5px solid var(--ink);
+    border-radius:4px;
+    padding:28px;
+  }
+  .card h3{font-size:1.05rem; margin-bottom:18px; font-weight:600;}
+
+  .field{margin-bottom:18px;}
+  .field label{
+    display:block; font-family:'Space Mono', monospace; font-size:0.72rem;
+    text-transform:uppercase; letter-spacing:0.06em; color:#666; margin-bottom:6px;
+  }
+  .unit-row{display:flex; gap:8px;}
+  .field input[type=number]{
+    width:100%; padding:10px 12px; border:1.5px solid var(--line);
+    border-radius:4px; font-family:'Inter', sans-serif; font-size:1rem;
+    background:var(--cream);
+  }
+  .field input[type=number]:focus{outline:none; border-color:var(--coral);}
+  .toggle-group{display:flex; border:1.5px solid var(--ink); border-radius:4px; overflow:hidden; width:fit-content; margin-bottom:18px;}
+  .toggle-group button{
+    font-family:'Space Mono', monospace; font-size:0.75rem; text-transform:uppercase;
+    padding:8px 16px; border:none; background:var(--white); cursor:pointer; color:var(--ink);
+  }
+  .toggle-group button.active{background:var(--green); color:var(--white);}
+  .toggle-group button:not(:last-child){border-right:1.5px solid var(--ink);}
+
+  .field-pair{display:flex; gap:12px;}
+  .field-pair .field{flex:1;}
+
+  .calc-btn{
+    width:100%; padding:13px; background:var(--coral); color:var(--white);
+    border:none; border-radius:4px; font-family:'Space Mono', monospace;
+    font-size:0.85rem; text-transform:uppercase; letter-spacing:0.05em;
+    cursor:pointer; margin-top:6px; transition:background .15s ease;
+  }
+  .calc-btn:hover{background:#cf5430;}
+
+  /* gauge */
+  .gauge-card{display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .gauge-wrap{position:relative; width:240px; height:140px;}
+  .gauge-readout{position:absolute; bottom:6px; left:0; right:0; text-align:center;}
+  .bmi-value{font-family:'Fraunces', serif; font-size:2.6rem; font-weight:700; line-height:1;}
+  .bmi-cat{
+    font-family:'Space Mono', monospace; font-size:0.8rem; text-transform:uppercase;
+    letter-spacing:0.06em; margin-top:4px; padding:3px 10px; border-radius:20px; display:inline-block;
+  }
+  .needle{transform-origin:120px 120px; transition:transform 0.8s cubic-bezier(.34,1.56,.64,1);}
+  .gauge-note{font-size:0.85rem; color:#666; margin-top:18px; max-width:280px;}
+  .legend{display:flex; gap:14px; margin-top:14px; flex-wrap:wrap; justify-content:center;}
+  .legend span{font-family:'Space Mono', monospace; font-size:0.68rem; display:flex; align-items:center; gap:5px;}
+  .dot{width:9px; height:9px; border-radius:50%; display:inline-block;}
+
+  /* ---------- DIET PLANNER ---------- */
+  .diet-intro{
+    background:var(--green-soft); border:1.5px solid var(--green);
+    border-radius:4px; padding:18px 22px; margin-bottom:28px; font-size:0.92rem;
+  }
+  .diet-form{
+    display:grid; grid-template-columns:repeat(4, 1fr); gap:16px; margin-bottom:30px;
+  }
+  @media(max-width:760px){ .diet-form{grid-template-columns:1fr 1fr;} }
+  .diet-form select, .diet-form input{
+    width:100%; padding:10px; border:1.5px solid var(--line); border-radius:4px;
+    background:var(--white); font-family:'Inter', sans-serif;
+  }
+
+  .plate-result{display:none;}
+  .plate-result.show{display:block;}
+
+  .macro-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:32px;}
+  @media(max-width:760px){.macro-row{grid-template-columns:1fr 1fr;}}
+  .macro-card{
+    background:var(--white); border:1.5px solid var(--ink); border-radius:4px;
+    padding:18px; text-align:center;
+  }
+  .macro-card .num{font-family:'Fraunces', serif; font-size:1.7rem; font-weight:700;}
+  .macro-card .lab{font-family:'Space Mono', monospace; font-size:0.68rem; text-transform:uppercase; color:#777; margin-top:4px;}
+
+  .meal-table{width:100%; border-collapse:collapse; margin-bottom:10px;}
+  .meal-table th{
+    text-align:left; font-family:'Space Mono', monospace; font-size:0.7rem;
+    text-transform:uppercase; letter-spacing:0.05em; color:#777; padding:10px 8px;
+    border-bottom:2px solid var(--ink);
+  }
+  .meal-table td{padding:12px 8px; border-bottom:1px solid var(--line); font-size:0.92rem; vertical-align:top;}
+  .meal-table tr:last-child td{border-bottom:none;}
+  .meal-name{font-weight:600; font-family:'Fraunces', serif; font-size:1.02rem;}
+  .meal-tag{
+    font-family:'Space Mono', monospace; font-size:0.65rem; text-transform:uppercase;
+    color:var(--coral); display:block; margin-top:2px;
+  }
+
+  /* ---------- INFO ---------- */
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:30px;}
+  @media(max-width:760px){.info-grid{grid-template-columns:1fr;}}
+  .info-block h3{margin-bottom:10px; font-size:1.1rem;}
+  .info-block p, .info-block li{color:#444; font-size:0.94rem;}
+  .info-block ol, .info-block ul{padding-left:20px;}
+  .step-num{
+    font-family:'Space Mono', monospace; color:var(--coral); font-weight:700; margin-right:6px;
+  }
+  .disclaimer{
+    margin-top:30px; background:var(--yellow); border:1.5px solid var(--ink);
+    border-radius:4px; padding:16px 20px; font-size:0.85rem;
+  }
+
+  footer{
+    border-top:2px solid var(--ink); padding:26px 24px; text-align:center;
+    font-family:'Space Mono', monospace; font-size:0.75rem; color:#777;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-wrap">
+    <div class="logo"><span class="logo-mark">FG</span> FuelGauge</div>
+    <nav>
+      <button class="nav-btn active" data-tab="calc">Calculator</button>
+      <button class="nav-btn" data-tab="diet">Diet Plan</button>
+      <button class="nav-btn" data-tab="info">Info / Help</button>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ CALCULATOR ============ -->
+  <section id="calc" class="active">
+    <div class="eyebrow">01 — Measure</div>
+    <h1 class="page-title">BMI Calculator</h1>
+    <p class="page-sub">Enter your height and weight to find your Body Mass Index and category. Switch units anytime — the gauge updates instantly.</p>
+
+    <div class="calc-grid">
+      <div class="card">
+        <h3>Your measurements</h3>
+
+        <div class="toggle-group" id="unitToggle">
+          <button class="active" data-unit="metric">Metric (cm / kg)</button>
+          <button data-unit="imperial">Imperial (ft·in / lb)</button>
+        </div>
+
+        <div id="metricFields">
+          <div class="field">
+            <label>Height (cm)</label>
+            <input type="number" id="heightCm" placeholder="e.g. 170" min="50" max="260">
+          </div>
+          <div class="field">
+            <label>Weight (kg)</label>
+            <input type="number" id="weightKg" placeholder="e.g. 65" min="20" max="300">
+          </div>
+        </div>
+
+        <div id="imperialFields" style="display:none;">
+          <div class="field-pair">
+            <div class="field">
+              <label>Height (ft)</label>
+              <input type="number" id="heightFt" placeholder="e.g. 5" min="1" max="8">
+            </div>
+            <div class="field">
+              <label>Height (in)</label>
+              <input type="number" id="heightIn" placeholder="e.g. 7" min="0" max="11">
+            </div>
+          </div>
+          <div class="field">
+            <label>Weight (lb)</label>
+            <input type="number" id="weightLb" placeholder="e.g. 143" min="40" max="660">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Age</label>
+          <input type="number" id="age" placeholder="e.g. 28" min="2" max="120">
+        </div>
+
+        <button class="calc-btn" id="calcBtn">Calculate BMI</button>
+      </div>
+
+      <div class="card gauge-card">
+        <h3 style="align-self:flex-start;">Your result</h3>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 240 140" width="240" height="140">
+            <path d="M20,120 A100,100 0 0,1 76,30" fill="none" stroke="#4F8E6F" stroke-width="16" stroke-linecap="round"/>
+            <path d="M76,30 A100,100 0 0,1 120,20" fill="none" stroke="#9BC53D" stroke-width="16" stroke-linecap="round"/>
+            <path d="M120,20 A100,100 0 0,1 168,38" fill="none" stroke="#F2C14E" stroke-width="16" stroke-linecap="round"/>
+            <path d="M168,38 A100,100 0 0,1 220,120" fill="none" stroke="#E8623D" stroke-width="16" stroke-linecap="round"/>
+            <line id="needle" class="needle" x1="120" y1="120" x2="120" y2="40" stroke="#232323" stroke-width="3" transform="rotate(-90 120 120)"/>
+            <circle cx="120" cy="120" r="7" fill="#232323"/>
+          </svg>
+        </div>
+        <div class="bmi-value" id="bmiValue">--</div>
+        <div class="bmi-cat mono" id="bmiCat">Awaiting input</div>
+        <div class="legend">
+          <span><span class="dot" style="background:#4F8E6F;"></span>Underweight</span>
+          <span><span class="dot" style="background:#9BC53D;"></span>Normal</span>
+          <span><span class="dot" style="background:#F2C14E;"></span>Overweight</span>
+          <span><span class="dot" style="background:#E8623D;"></span>Obese</span>
+        </div>
+        <p class="gauge-note">BMI is a screening tool, not a diagnosis. It doesn't account for muscle mass, bone density, or body composition.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DIET PLANNER ============ -->
+  <section id="diet">
+    <div class="eyebrow">02 — Plan</div>
+    <h1 class="page-title">Diet Planner</h1>
+    <p class="page-sub">Get a daily calorie target, macro split, and a sample day of meals based on your stats and goal.</p>
+
+    <div class="diet-intro" id="dietIntro">
+      Calculate your BMI first, or fill in the fields below — the planner uses your height, weight and age plus the inputs here.
+    </div>
+
+    <div class="diet-form">
+      <div class="field">
+        <label>Sex</label>
+        <select id="sex">
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Activity level</label>
+        <select id="activity">
+          <option value="1.2">Sedentary (little/no exercise)</option>
+          <option value="1.375">Light (1–3 days/week)</option>
+          <option value="1.55" selected>Moderate (3–5 days/week)</option>
+          <option value="1.725">Active (6–7 days/week)</option>
+          <option value="1.9">Very active (athlete)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Goal</label>
+        <select id="goal">
+          <option value="lose">Lose weight</option>
+          <option value="maintain" selected>Maintain weight</option>
+          <option value="gain">Gain weight</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Diet preference</label>
+        <select id="dietType">
+          <option value="balanced">Balanced</option>
+          <option value="veg">Vegetarian</option>
+          <option value="highprotein">High-protein</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="calc-btn" style="width:auto; padding:13px 28px;" id="dietBtn">Generate My Plan</button>
+
+    <div class="plate-result" id="plateResult">
+      <h3 style="margin:34px 0 16px;">Daily targets</h3>
+      <div class="macro-row">
+        <div class="macro-card"><div class="num" id="calOut">--</div><div class="lab">Calories / day</div></div>
+        <div class="macro-card"><div class="num" id="proteinOut">--</div><div class="lab">Protein (g)</div></div>
+        <div class="macro-card"><div class="num" id="carbOut">--</div><div class="lab">Carbs (g)</div></div>
+        <div class="macro-card"><div class="num" id="fatOut">--</div><div class="lab">Fat (g)</div></div>
+      </div>
+
+      <h3 style="margin-bottom:14px;">Sample day</h3>
+      <table class="meal-table">
+        <thead><tr><th>Meal</th><th>Suggestion</th><th>Approx. kcal</th></tr></thead>
+        <tbody id="mealBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ INFO ============ -->
+  <section id="info">
+    <div class="eyebrow">03 — Reference</div>
+    <h1 class="page-title">How FuelGauge Works</h1>
+    <p class="page-sub">A quick guide to the calculator, the planner, and the formulas behind them.</p>
+
+    <div class="info-grid">
+      <div class="info-block">
+        <h3>Using the BMI Calculator</h3>
+        <ol>
+          <li><span class="step-num">1.</span>Choose metric or imperial units.</li>
+          <li><span class="step-num">2.</span>Enter your height, weight, and age.</li>
+          <li><span class="step-num">3.</span>Click "Calculate BMI" — the needle and number update on the gauge.</li>
+          <li><span class="step-num">4.</span>Your category (Underweight / Normal / Overweight / Obese) appears below the number, color-matched to the gauge bands.</li>
+        </ol>
+        <p><strong>Formula used:</strong> BMI = weight(kg) ÷ height(m)². For imperial inputs, height and weight are converted to metric first.</p>
+      </div>
+
+      <div class="info-block">
+        <h3>Using the Diet Planner</h3>
+        <ol>
+          <li><span class="step-num">1.</span>Make sure your height/weight/age are filled in on the Calculator tab.</li>
+          <li><span class="step-num">2.</span>On this tab, pick your sex, activity level, goal, and diet preference.</li>
+          <li><span class="step-num">3.</span>Click "Generate My Plan" to see your daily calorie target, macro breakdown, and a sample day of meals.</li>
+        </ol>
+        <p><strong>Formula used:</strong> Mifflin-St Jeor equation calculates your resting calorie burn (BMR), which is multiplied by your activity level to get maintenance calories. Your goal then adjusts that number up or down by about 15%.</p>
+      </div>
+
+      <div class="info-block">
+        <h3>BMI Categories</h3>
+        <ul>
+          <li><strong>Below 18.5</strong> — Underweight</li>
+          <li><strong>18.5 – 24.9</strong> — Normal weight</li>
+          <li><strong>25.0 – 29.9</strong> — Overweight</li>
+          <li><strong>30.0 and above</strong> — Obese</li>
+        </ul>
+        <p>These ranges follow the World Health Organization's standard adult classification.</p>
+      </div>
+
+      <div class="info-block">
+        <h3>About this app</h3>
+        <p>FuelGauge is a single-page tool built with plain HTML, CSS, and JavaScript — no frameworks, no backend. Everything runs locally in your browser; no data is sent anywhere or stored after you close the tab.</p>
+        <p>It was built as a learning project to practice DOM manipulation, form handling, and SVG-based data visualization.</p>
+      </div>
+    </div>
+
+    <div class="disclaimer">
+      <strong>Not medical advice.</strong> FuelGauge provides general estimates for educational purposes only. Consult a doctor or registered dietitian before making significant changes to your diet, especially if you have a medical condition.
+    </div>
+  </section>
+
+</main>
+
+<footer>FuelGauge — built with HTML, CSS &amp; JavaScript</footer>
+
+<script>
+  // ---------- NAV ----------
+  const navBtns = document.querySelectorAll('.nav-btn');
+  const sections = document.querySelectorAll('main section');
+  navBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      navBtns.forEach(b=>b.classList.remove('active'));
+      sections.forEach(s=>s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // ---------- UNIT TOGGLE ----------
+  const unitBtns = document.querySelectorAll('#unitToggle button');
+  let currentUnit = 'metric';
+  unitBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      unitBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentUnit = btn.dataset.unit;
+      document.getElementById('metricFields').style.display = currentUnit==='metric' ? 'block':'none';
+      document.getElementById('imperialFields').style.display = currentUnit==='imperial' ? 'block':'none';
+    });
+  });
+
+  // ---------- STATE ----------
+  let lastHeightM = null;
+  let lastWeightKg = null;
+  let lastAge = null;
+  let lastBmi = null;
+
+  function getHeightWeightAge(){
+    let heightM, weightKg;
+    if(currentUnit==='metric'){
+      const cm = parseFloat(document.getElementById('heightCm').value);
+      const kg = parseFloat(document.getElementById('weightKg').value);
+      if(!cm || !kg) return null;
+      heightM = cm/100;
+      weightKg = kg;
+    } else {
+      const ft = parseFloat(document.getElementById('heightFt').value)||0;
+      const inch = parseFloat(document.getElementById('heightIn').value)||0;
+      const lb = parseFloat(document.getElementById('weightLb').value);
+      if((!ft && !inch) || !lb) return null;
+      const totalInches = ft*12 + inch;
+      heightM = totalInches * 0.0254;
+      weightKg = lb * 0.453592;
+    }
+    const age = parseFloat(document.getElementById('age').value) || 25;
+    return {heightM, weightKg, age};
+  }
+
+  // ---------- BMI CALC ----------
+  document.getElementById('calcBtn').addEventListener('click', ()=>{
+    const data = getHeightWeightAge();
+    if(!data){
+      alert('Please fill in your height and weight.');
+      return;
+    }
+    lastHeightM = data.heightM;
+    lastWeightKg = data.weightKg;
+    lastAge = data.age;
+
+    const bmi = data.weightKg / (data.heightM*data.heightM);
+    lastBmi = bmi;
+    document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+
+    let cat, color, angleFraction;
+    if(bmi < 18.5){ cat='Underweight'; color='#4F8E6F'; angleFraction = mapRange(bmi,10,18.5,0,0.25); }
+    else if(bmi < 25){ cat='Normal weight'; color='#9BC53D'; angleFraction = mapRange(bmi,18.5,25,0.25,0.5); }
+    else if(bmi < 30){ cat='Overweight'; color='#F2C14E'; angleFraction = mapRange(bmi,25,30,0.5,0.75); }
+    else { cat='Obese'; color='#E8623D'; angleFraction = mapRange(bmi,30,45,0.75,1); }
+
+    angleFraction = Math.max(0, Math.min(1, angleFraction));
+    const catEl = document.getElementById('bmiCat');
+    catEl.textContent = cat;
+    catEl.style.background = color;
+    catEl.style.color = '#fff';
+
+    const angleDeg = -90 + (angleFraction*180);
+    document.getElementById('needle').setAttribute('transform', `rotate(${angleDeg} 120 120)`);
+
+    document.getElementById('dietIntro').textContent =
+      `Using your stats — BMI ${bmi.toFixed(1)} (${cat}). Fill in the fields below and generate your plan.`;
+  });
+
+  function mapRange(val, inMin, inMax, outMin, outMax){
+    return outMin + ( (val-inMin) / (inMax-inMin) ) * (outMax-outMin);
+  }
+
+  // ---------- DIET PLANNER ----------
+  const mealLibrary = {
+    balanced: [
+      ['Breakfast','Oats with banana, peanut butter & milk','Energy'],
+      ['Lunch','Grilled chicken, brown rice & mixed vegetables','Protein + carbs'],
+      ['Snack','Greek yogurt with mixed nuts','Protein'],
+      ['Dinner','Baked fish, sweet potato & salad','Balanced']
+    ],
+    veg: [
+      ['Breakfast','Vegetable poha or muesli with milk','Energy'],
+      ['Lunch','Lentil dal, brown rice & sautéed greens','Protein + carbs'],
+      ['Snack','Roasted chickpeas & fruit','Fiber + protein'],
+      ['Dinner','Paneer or tofu stir-fry with quinoa','Balanced']
+    ],
+    highprotein: [
+      ['Breakfast','Egg whites, whole-grain toast & avocado','Protein'],
+      ['Lunch','Grilled chicken breast, quinoa & broccoli','High protein'],
+      ['Snack','Protein shake with almonds','Protein'],
+      ['Dinner','Salmon or tofu steak with asparagus','High protein']
+    ]
+  };
+
+  document.getElementById('dietBtn').addEventListener('click', ()=>{
+    if(!lastHeightM || !lastWeightKg){
+      alert('Please calculate your BMI on the Calculator tab first (height & weight needed).');
+      return;
+    }
+    const sex = document.getElementById('sex').value;
+    const activity = parseFloat(document.getElementById('activity').value);
+    const goal = document.getElementById('goal').value;
+    const dietType = document.getElementById('dietType').value;
+    const age = lastAge;
+    const heightCm = lastHeightM*100;
+    const weightKg = lastWeightKg;
+
+    // Mifflin-St Jeor BMR
+    let bmr;
+    if(sex==='male'){
+      bmr = 10*weightKg + 6.25*heightCm - 5*age + 5;
+    } else {
+      bmr = 10*weightKg + 6.25*heightCm - 5*age - 161;
+    }
+    let tdee = bmr * activity;
+
+    let targetCal;
+    if(goal==='lose') targetCal = tdee * 0.85;
+    else if(goal==='gain') targetCal = tdee * 1.15;
+    else targetCal = tdee;
+
+    targetCal = Math.round(targetCal/10)*10;
+
+    // macros: protein 30% / carbs 40% / fat 30% (slightly adjusted for high protein)
+    let proteinPct = 0.30, carbPct=0.40, fatPct=0.30;
+    if(dietType==='highprotein'){ proteinPct=0.40; carbPct=0.32; fatPct=0.28; }
+
+    const proteinG = Math.round((targetCal*proteinPct)/4);
+    const carbG = Math.round((targetCal*carbPct)/4);
+    const fatG = Math.round((targetCal*fatPct)/9);
+
+    document.getElementById('calOut').textContent = targetCal;
+    document.getElementById('proteinOut').textContent = proteinG;
+    document.getElementById('carbOut').textContent = carbG;
+    document.getElementById('fatOut').textContent = fatG;
+
+    const meals = mealLibrary[dietType];
+    const mealCalSplit = [0.25, 0.35, 0.15, 0.25]; // breakfast/lunch/snack/dinner
+    const tbody = document.getElementById('mealBody');
+    tbody.innerHTML = '';
+    meals.forEach((m, i)=>{
+      const kcal = Math.round(targetCal * mealCalSplit[i]);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><span class="meal-name">${m[0]}</span><span class="meal-tag">${m[2]}</span></td>
+                       <td>${m[1]}</td>
+                       <td>${kcal} kcal</td>`;
+      tbody.appendChild(tr);
+    });
+
+    document.getElementById('plateResult').classList.add('show');
+  });
+</script>
+
+</body>
+</html>
