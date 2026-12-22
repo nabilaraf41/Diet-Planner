@@ -441,11 +441,23 @@
   let currentUnit = 'metric';
   unitBtns.forEach(btn=>{
     btn.addEventListener('click', ()=>{
+      const data = btn.dataset.unit===currentUnit ? null : getHeightWeightAge();
       unitBtns.forEach(b=>b.classList.remove('active'));
       btn.classList.add('active');
       currentUnit = btn.dataset.unit;
       document.getElementById('metricFields').style.display = currentUnit==='metric' ? 'block':'none';
       document.getElementById('imperialFields').style.display = currentUnit==='imperial' ? 'block':'none';
+      if(!data) return;
+      const set = (id, v)=>{ document.getElementById(id).value = +v.toFixed(1); };
+      if(currentUnit==='metric'){
+        set('heightCm', data.heightM*100);
+        set('weightKg', data.weightKg);
+      } else {
+        const inches = Math.round(data.heightM/0.0254*10)/10;
+        set('heightFt', Math.floor(inches/12));
+        set('heightIn', inches%12);
+        set('weightLb', data.weightKg/0.453592);
+      }
     });
   });
 
