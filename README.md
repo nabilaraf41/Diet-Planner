@@ -1,22 +1,38 @@
-# FuelGauge — BMI Calculator & Diet Planner
+# FuelGauge: BMI calculator and diet planner
 
-A single-page app built with plain HTML, CSS, and JavaScript (no frameworks). It includes:
+A one-page web app that works out your BMI, shows it on a gauge, and turns it into a daily calorie target with macros and a sample day of meals. Plain HTML, CSS and JavaScript in a single file.
 
-- **BMI Calculator** — metric/imperial toggle, animated SVG gauge, live category result
-- **Diet Planner** — Mifflin-St Jeor based calorie target, macro breakdown, and a sample meal day, based on your BMI stats + activity level + goal
-- **Info / Help page** — explains how each section works and the formulas used
+**Try it: https://nabilaraf41.github.io/Diet-Planner/**
 
-## How to host on GitHub Pages
+![BMI calculator with the gauge](docs/calculator.png)
 
-1. Create a new GitHub repository (e.g. `fuelgauge-app`).
-2. Upload `index.html` to the root of the repo (drag-and-drop on github.com works, or use git push).
-3. Go to the repo's **Settings → Pages**.
-4. Under "Build and deployment", set **Source** to "Deploy from a branch", choose the `main` branch and `/ (root)` folder, then **Save**.
-5. Wait ~1 minute, then refresh the Pages settings tab — it will show your live URL, something like:
-   `https://your-username.github.io/fuelgauge-app/`
+## What it does
 
-## Submitting the assignment
+- **BMI calculator:** metric or imperial (your numbers are converted when you switch), an animated SVG gauge and a colour-matched category.
+- **Diet planner:** pick activity level, goal and diet preference, and get calories, protein, carbs and fat for the day.
+- **Sample day:** four meals for a balanced, vegetarian or high-protein diet, with the calories split between them.
+- **Private:** everything runs in your browser. Nothing you type is sent or saved.
 
-You'll need two links:
-- **Code link:** the repository URL, e.g. `https://github.com/your-username/fuelgauge-app`
-- **Live app link:** the GitHub Pages URL from step 5 above
+![Daily targets and a sample day](docs/diet-plan.png)
+
+## How it calculates
+
+| Step | Formula |
+|---|---|
+| BMI | weight (kg) ÷ height (m)² |
+| Calories at rest (BMR) | Mifflin-St Jeor: 10 × kg + 6.25 × cm − 5 × age, then + 5 (male) or − 161 (female) |
+| Maintenance calories | BMR × activity level (1.2 to 1.9) |
+| Goal | 15% less to lose weight, 15% more to gain |
+| Macros | 30% protein, 40% carbs, 30% fat (high-protein: 40 / 32 / 28) |
+
+The categories are the World Health Organization's adult ranges, so the app only works from age 18. It won't make a weight-loss plan for someone who is already underweight.
+
+## Run it
+
+Download `index.html` and open it. There's nothing to install.
+
+To put your own copy online, fork the repo, then go to **Settings → Pages**, choose "Deploy from a branch", `main` and `/ (root)`.
+
+## Good to know
+
+This is a learning project and gives general estimates, not medical advice. Talk to a doctor or dietitian before changing your diet, especially with a medical condition.
