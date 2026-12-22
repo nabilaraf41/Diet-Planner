@@ -310,7 +310,7 @@
     <p class="page-sub">Get a daily calorie target, macro split, and a sample day of meals based on your stats and goal.</p>
 
     <div class="diet-intro" id="dietIntro">
-      Calculate your BMI first, or fill in the fields below — the planner uses your height, weight and age plus the inputs here.
+      Fill in your height, weight and age on the Calculator tab first. The planner uses them plus the inputs here.
     </div>
 
     <div class="diet-form">
@@ -449,12 +449,6 @@
     });
   });
 
-  // ---------- STATE ----------
-  let lastHeightM = null;
-  let lastWeightKg = null;
-  let lastAge = null;
-  let lastBmi = null;
-
   function getHeightWeightAge(){
     let heightM, weightKg;
     if(currentUnit==='metric'){
@@ -483,12 +477,7 @@
       alert('Please fill in your height and weight.');
       return;
     }
-    lastHeightM = data.heightM;
-    lastWeightKg = data.weightKg;
-    lastAge = data.age;
-
     const bmi = data.weightKg / (data.heightM*data.heightM);
-    lastBmi = bmi;
     document.getElementById('bmiValue').textContent = bmi.toFixed(1);
 
     let cat, color, angleFraction;
@@ -537,17 +526,18 @@
   };
 
   document.getElementById('dietBtn').addEventListener('click', ()=>{
-    if(!lastHeightM || !lastWeightKg){
-      alert('Please calculate your BMI on the Calculator tab first (height & weight needed).');
+    const data = getHeightWeightAge();
+    if(!data){
+      alert('Please fill in your height and weight on the Calculator tab first.');
       return;
     }
     const sex = document.getElementById('sex').value;
     const activity = parseFloat(document.getElementById('activity').value);
     const goal = document.getElementById('goal').value;
     const dietType = document.getElementById('dietType').value;
-    const age = lastAge;
-    const heightCm = lastHeightM*100;
-    const weightKg = lastWeightKg;
+    const age = data.age;
+    const heightCm = data.heightM*100;
+    const weightKg = data.weightKg;
 
     // Mifflin-St Jeor BMR
     let bmr;
