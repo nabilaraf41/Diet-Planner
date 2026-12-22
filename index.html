@@ -272,7 +272,7 @@
 
         <div class="field">
           <label>Age</label>
-          <input type="number" id="age" placeholder="e.g. 28" min="2" max="120">
+          <input type="number" id="age" placeholder="e.g. 28 (adults only)" min="18" max="120">
         </div>
 
         <button class="calc-btn" id="calcBtn">Calculate BMI</button>
@@ -482,6 +482,13 @@
     return {heightM, weightKg, age};
   }
 
+  // The BMI categories and the calorie formula are for adults only.
+  function isAdult(data){
+    if(data.age >= 18) return true;
+    alert('FuelGauge uses adult formulas, so it only works from age 18.');
+    return false;
+  }
+
   // ---------- BMI CALC ----------
   document.getElementById('calcBtn').addEventListener('click', ()=>{
     const data = getHeightWeightAge();
@@ -489,6 +496,7 @@
       alert('Please fill in your height and weight.');
       return;
     }
+    if(!isAdult(data)) return;
     const bmi = data.weightKg / (data.heightM*data.heightM);
     document.getElementById('bmiValue').textContent = bmi.toFixed(1);
 
@@ -543,9 +551,14 @@
       alert('Please fill in your height and weight on the Calculator tab first.');
       return;
     }
+    if(!isAdult(data)) return;
     const sex = document.getElementById('sex').value;
     const activity = parseFloat(document.getElementById('activity').value);
     const goal = document.getElementById('goal').value;
+    if(goal==='lose' && data.weightKg/(data.heightM*data.heightM) < 18.5){
+      alert('Your BMI is already in the underweight range, so there is no weight-loss plan for it. Please talk to a doctor or dietitian.');
+      return;
+    }
     const dietType = document.getElementById('dietType').value;
     const age = data.age;
     const heightCm = data.heightM*100;
